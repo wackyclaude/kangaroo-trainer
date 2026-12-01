@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- build: install everything, compile, then drop dev dependencies ----
-FROM node:22.22.0-trixie-slim AS build
+FROM node:26.13.1-trixie-slim AS build
 # Build tools, only in case a native module has no prebuilt binary for this CPU.
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
