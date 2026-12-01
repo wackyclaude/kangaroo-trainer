@@ -8,7 +8,7 @@
 
 # The official release image is only used to know which Caddy version to build.
 # Dependabot proposes a new tag here when Caddy releases one.
-FROM caddy:2.11.7 AS release
+FROM caddy:2.11.9 AS release
 
 FROM golang:1.26-bookworm AS build
 # Fail instead of silently downloading another Go version.
