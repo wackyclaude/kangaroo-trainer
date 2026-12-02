@@ -14,7 +14,7 @@ import {
   type SessionState,
 } from "../../shared/types";
 import { api, ApiFailure, messageOf } from "../api";
-import { ScratchPad } from "../components/ScratchPad";
+import { PEN_COLOURS, ScratchPad, type PenId } from "../components/ScratchPad";
 import { Steps } from "../components/Steps";
 import { MascotSays } from "../components/Mascot";
 import { clock, focusColor, focusName, go, modeLabel } from "../format";
@@ -49,6 +49,23 @@ export function Runner({ sessionId }: { sessionId: number }) {
   const [now, setNow] = useState(Date.now());
   const [scratch, setScratch] = useState(false);
   const [scratchKey, setScratchKey] = useState(0);
+  // Pen colour for the scratch pad, remembered on this device.
+  const [pen, setPenState] = useState<PenId>(() => {
+    try {
+      const v = localStorage.getItem("kt.pen");
+      return PEN_COLOURS.some((p) => p.id === v) ? (v as PenId) : "blue";
+    } catch {
+      return "blue";
+    }
+  });
+  const setPen = (p: PenId) => {
+    setPenState(p);
+    try {
+      localStorage.setItem("kt.pen", p);
+    } catch {
+      /* private mode: just this visit */
+    }
+  };
   // Usage stats per question: drew on the scratch pad; how often the pick changed before Check.
   const scratched = useRef<Set<number>>(new Set());
   const changes = useRef<Map<number, number>>(new Map());
@@ -485,6 +502,29 @@ export function Runner({ sessionId }: { sessionId: number }) {
               Clear
             </button>
           )}
+          {scratch && (
+            <div className="pen-picker" role="radiogroup" aria-label="Pen colour">
+              {PEN_COLOURS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={pen === p.id}
+                  aria-label={p.label}
+                  title={p.label}
+                  className={`pen-swatch${p.id === "eraser" ? " eraser" : ""}`}
+                  style={p.id === "eraser" ? undefined : { background: p.value }}
+                  onClick={() => setPen(p.id)}
+                >
+                  {p.id === "eraser" && (
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                      <path d="M7 21h10M5.5 14.5l7-7 5 5-7 7H8z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+                    </svg>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className={`q-figure${scratch ? " scratching" : ""}`}>
           <img
@@ -495,7 +535,7 @@ export function Runner({ sessionId }: { sessionId: number }) {
             onLoad={() => !locked && startClock(current.position)}
             draggable={false}
           />
-          {scratch && <ScratchPad clearKey={scratchKey} onDraw={() => scratched.current.add(pos)} />}
+          {scratch && <ScratchPad clearKey={scratchKey} pen={pen} onDraw={() => scratched.current.add(pos)} />}
         </div>
 
         {/* On wide screens this column sits beside the question, so nothing needs scrolling. */}

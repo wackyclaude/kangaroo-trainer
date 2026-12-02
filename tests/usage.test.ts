@@ -65,6 +65,9 @@ describe("usage stats", () => {
     ]);
     expect(u.byTier[0]).toMatchObject({ tier: "warm-up", answers: 4, right: 50 });
     expect(u.activeDays).toBe(1);
+    expect(u.daily).toHaveLength(1);
+    expect(u.daily[0]).toMatchObject({ quizzes: 1, answers: 4, right: 2 });
+    expect(u.daily[0].minutes).toBeGreaterThanOrEqual(3);
   });
 
   it("deletes old days", async () => {

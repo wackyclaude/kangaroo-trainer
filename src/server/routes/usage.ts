@@ -6,8 +6,8 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { and, eq, gte, lt, sql } from "drizzle-orm";
 import type { Db } from "../db/client.js";
-import { attempt, profile, question, usageCount, usageDevice } from "../db/schema.js";
-import { TIERS, USAGE_DEVICES, USAGE_KEEP_DAYS, USAGE_KEYS, USAGE_LABEL, type UsageReport } from "../../shared/types.js";
+import { attempt, practiceSession, profile, question, usageCount, usageDevice } from "../db/schema.js";
+import { TIERS, USAGE_DEVICES, USAGE_KEEP_DAYS, USAGE_KEYS, USAGE_LABEL, type UsageDay, type UsageReport } from "../../shared/types.js";
 import { HOME_TIME_ZONE } from "../rewards/store.js";
 import { browserFamily, osFamily } from "../usage/device.js";
 import { requireParent, requireUser } from "./guards.js";
@@ -83,8 +83,47 @@ export function buildUsage(db: Db, profileId: number, days: number, now = Date.n
     .all()
     .map((d) => d.day)]).size;
 
+  // Day by day: time on questions, quizzes started, answers, feature uses and visits.
+  const byDay = new Map<string, UsageDay>();
+  const dayRow = (day: string) => {
+    let r = byDay.get(day);
+    if (!r) byDay.set(day, (r = { day, minutes: 0, quizzes: 0, answers: 0, right: 0, features: 0, visits: 0 }));
+    return r;
+  };
+  for (const r of rows) dayRow(dayOf(r.a.answeredAt)).minutes += (r.a.timeMs ?? 0) / 60_000;
+  for (const r of answers) {
+    const d = dayRow(dayOf(r.a.answeredAt));
+    d.answers++;
+    if (r.a.correct) d.right++;
+  }
+  for (const s of db
+    .select({ startedAt: practiceSession.startedAt })
+    .from(practiceSession)
+    .where(and(eq(practiceSession.profileId, profileId), gte(practiceSession.startedAt, from)))
+    .all())
+    dayRow(dayOf(s.startedAt)).quizzes++;
+  for (const f of db
+    .select({ day: usageCount.day, n: sql<number>`sum(${usageCount.n})` })
+    .from(usageCount)
+    .where(and(eq(usageCount.profileId, profileId), gte(usageCount.day, cutoff)))
+    .groupBy(usageCount.day)
+    .all())
+    dayRow(f.day).features += Number(f.n);
+  for (const v of db
+    .select({ day: usageDevice.day, n: sql<number>`sum(${usageDevice.visits})` })
+    .from(usageDevice)
+    .where(and(eq(usageDevice.profileId, profileId), gte(usageDevice.day, cutoff)))
+    .groupBy(usageDevice.day)
+    .all())
+    dayRow(v.day).visits += Number(v.n);
+  const daily = [...byDay.values()]
+    .filter((d) => d.day >= cutoff)
+    .map((d) => ({ ...d, minutes: Math.round(d.minutes) }))
+    .sort((a, b) => b.day.localeCompare(a.day));
+
   return {
     days,
+    daily,
     activeDays,
     answers: answers.length,
     medianSeconds: secs(median(ms)),

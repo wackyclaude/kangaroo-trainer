@@ -1,6 +1,6 @@
 import { Face } from "../components/Face";
 import { useEffect, useState, type FormEvent } from "react";
-import { MAX_STUDENTS, type Contest, type Me, type OlympiadSettings, type Readiness, type Role, type SessionListItem } from "../../shared/types";
+import { MAX_STUDENTS, type Contest, type Me, type OlympiadSettings, type Readiness, type Role } from "../../shared/types";
 import { ContestToggles, OlympiadSettingsForm, type SavedOlympiad } from "../components/OlympiadSettings";
 import { api, messageOf } from "../api";
 import { AvatarPicker } from "../components/AvatarPicker";
@@ -27,14 +27,6 @@ export function ParentHome({ me }: { me: Me }) {
   const [people, setPeople] = useState<AdminProfile[]>([]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [adding, setAdding] = useState(false);
-  const [viewing, setViewing] = useState<AdminProfile | null>(null);
-  const [history, setHistory] = useState<SessionListItem[]>([]);
-
-  const showHistory = (p: AdminProfile) => {
-    setViewing(p);
-    api.get<SessionListItem[]>(`/api/sessions?profileId=${p.id}&limit=30`).then(setHistory, (e) => setMsg({ ok: false, text: messageOf(e) }));
-  };
-
   const load = () => api.get<AdminProfile[]>("/api/admin/profiles").then(setPeople, (e) => setMsg({ ok: false, text: messageOf(e) }));
   useEffect(() => {
     void load();
@@ -149,7 +141,7 @@ export function ParentHome({ me }: { me: Me }) {
                     </button>
                   )}
                   {p.role === "student" && (
-                    <button type="button" className="btn quiet" onClick={() => showHistory(p)}>
+                    <button type="button" className="btn quiet" onClick={() => go(`#/history/${p.id}`)}>
                       History
                     </button>
                   )}
@@ -253,34 +245,6 @@ export function ParentHome({ me }: { me: Me }) {
               );
             })}
           </div>
-        </section>
-      )}
-
-      {viewing && (
-        <section className="panel stack">
-          <h2>{viewing.nickname}'s practice</h2>
-          {history.length === 0 ? (
-            <p className="muted">No practice yet.</p>
-          ) : (
-            <ul className="recent">
-              {history.map((r) => (
-                <li key={r.id}>
-                  <button
-                    type="button"
-                    className="recent-row"
-                    disabled={!r.endedAt && r.delivery !== "paper"}
-                    onClick={() => go(r.endedAt ? `#/results/${r.id}` : `#/print/${r.id}`)}
-                  >
-                    <span>
-                      {modeLabel(r)} · {r.delivery === "paper" ? "printed" : r.help}
-                    </span>
-                    <span className="muted">{when(r.startedAt)}</span>
-                    <strong>{r.endedAt ? `${r.score} / ${r.maxScore}` : r.delivery === "paper" ? "answers to type in" : "open"}</strong>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
         </section>
       )}
 

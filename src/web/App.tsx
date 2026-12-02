@@ -1,3 +1,4 @@
+import { History } from "./screens/History";
 import { trackVisit } from "./usage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Me, ProfileCard } from "../shared/types";
@@ -106,6 +107,7 @@ export function App() {
       const quiz = hash.match(/^#\/quiz\/(\d+)$/);
       const results = hash.match(/^#\/results\/(\d+)$/);
       const insights = hash.match(/^#\/insights\/(\d+)$/);
+      const history = hash.match(/^#\/history\/(\d+)$/);
       const print = hash.match(/^#\/print\/(\d+)$/);
       const sheet = hash.match(/^#\/answer-sheet\/(\d+)$/);
       let body;
@@ -114,6 +116,7 @@ export function App() {
       else if (print) body = <Print key={print[1]} sessionId={Number(print[1])} me={view.me} />;
       else if (sheet) body = <AnswerSheet key={sheet[1]} sessionId={Number(sheet[1])} />;
       else if (insights && view.me.role === "parent") body = <Progress key={insights[1]} profileId={Number(insights[1])} asParent />;
+      else if (history && view.me.role === "parent") body = <History key={history[1]} profileId={Number(history[1])} />;
       else if (hash === "#/progress" && view.me.role === "student") body = <Progress />;
       else if (hash === "#/badges" && view.me.role === "student") body = <Badges />;
       else if (hash === "#/feedback" && view.me.role === "student") body = <FeedbackPage />;

@@ -3943,3 +3943,78 @@ details.more > summary:hover {
 .buddy-choice small {
   color: var(--ink-soft);
 }
+
+/* Scratch pad pen colours */
+.pen-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pen-swatch {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: var(--bw) solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
+.pen-swatch::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.pen-swatch[aria-checked="true"] {
+  box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--ink);
+}
+.scratch.erasing {
+  cursor: cell;
+}
+
+.usage-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.usage-days li {
+  display: grid;
+  grid-template-columns: 112px minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.usage-day {
+  font-weight: 700;
+}
+.usage-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 12%, transparent);
+  overflow: hidden;
+}
+.usage-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sky);
+}
+.usage-day-text {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+@media (max-width: 600px) {
+  .usage-days li {
+    grid-template-columns: 96px 1fr;
+  }
+  .usage-day-text {
+    grid-column: 1 / -1;
+  }
+}

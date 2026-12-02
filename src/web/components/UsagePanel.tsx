@@ -8,6 +8,7 @@ const TIER_NAME: Record<string, string> = {
   core: "Core (middle third)",
   challenge: "Challenge (last third)",
 };
+const dayName = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 const sec = (s: number | null) =>
   s === null
     ? "—"
@@ -32,6 +33,8 @@ export function UsagePanel({
       .get<UsageReport>(`/api/usage/${profileId}?days=${days}`)
       .then(setU, (e) => setError(messageOf(e)));
   }, [profileId, days]);
+
+  const maxMinutes = Math.max(1, ...(u?.daily ?? []).map((d) => d.minutes));
 
   return (
     <section className="panel stack usage">
@@ -76,6 +79,26 @@ export function UsagePanel({
               </span>
             </div>
           </div>
+
+          <h3>Day by day</h3>
+          {u.daily.length ? (
+            <ul className="usage-days">
+              {u.daily.map((d) => (
+                <li key={d.day}>
+                  <span className="usage-day">{dayName(d.day)}</span>
+                  <span className="usage-bar" aria-hidden="true">
+                    <span style={{ width: `${Math.max(3, Math.round((d.minutes / maxMinutes) * 100))}%` }} />
+                  </span>
+                  <span className="usage-day-text">
+                    {d.minutes} min · {d.quizzes} {d.quizzes === 1 ? "quiz" : "quizzes"} · {d.answers} answers
+                    {d.answers ? ` · ${Math.round((d.right / d.answers) * 100)}% right` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">No activity in this period.</p>
+          )}
 
           <h3>Time and results by part of the paper</h3>
           <div className="table-scroll">
