@@ -756,4 +756,18 @@ export interface UsageReport {
   scratchShare: number;
   features: { key: UsageKey; label: string; count: number }[];
   devices: { browser: string; os: string; device: string; visits: number }[];
+  /** Day by day, newest first: only days with any activity. */
+  daily: UsageDay[];
+}
+
+export interface UsageDay {
+  day: string;
+  /** Minutes spent on questions (sum of time per question). */
+  minutes: number;
+  quizzes: number;
+  answers: number;
+  right: number;
+  /** Feature uses counted that day (all features together). */
+  features: number;
+  visits: number;
 }
