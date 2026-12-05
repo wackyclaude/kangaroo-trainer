@@ -10,7 +10,7 @@
 # Dependabot proposes a new tag here when Caddy releases one.
 FROM caddy:2.11.7 AS release
 
-FROM golang:1.26-bookworm AS build
+FROM golang:1.27-bookworm AS build
 # Fail instead of silently downloading another Go version.
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local
 WORKDIR /src
