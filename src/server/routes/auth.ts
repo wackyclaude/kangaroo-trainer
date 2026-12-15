@@ -128,9 +128,9 @@ export async function authRoutes(app: FastifyInstance, deps: AuthDeps): Promise<
     const u = requireUser(req, reply);
     if (!u) return;
     const extra = profileSettings(deps.db, u.id);
-    const row = deps.db.select({ theme: profile.theme, appearance: profile.appearance, accent: profile.accent, buddy: profile.buddy, buddyMode: profile.buddyMode }).from(profile).where(eq(profile.id, u.id)).get();
+    const row = deps.db.select({ theme: profile.theme, appearance: profile.appearance, accent: profile.accent, buddy: profile.buddy, buddyMode: profile.buddyMode, askAi: profile.askAi }).from(profile).where(eq(profile.id, u.id)).get();
     const look = lookOf(row);
-    return { ...u, contests: extra?.contests ?? ["kangaroo"], olympiad: extra?.olympiad ?? DEFAULT_OLYMPIAD, ...look, buddy: buddyOf(row?.buddy, look.theme), buddyMode: buddyModeOf(row?.buddyMode) };
+    return { ...u, contests: extra?.contests ?? ["kangaroo"], olympiad: extra?.olympiad ?? DEFAULT_OLYMPIAD, ...look, buddy: buddyOf(row?.buddy, look.theme), buddyMode: buddyModeOf(row?.buddyMode), askAi: u.role === "student" && (row?.askAi ?? false) };
   });
 
   // Anyone signed in picks their own look. Nothing else on the profile changes.

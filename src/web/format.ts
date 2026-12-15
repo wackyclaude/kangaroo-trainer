@@ -1,3 +1,4 @@
+import { THEMES } from "../shared/themes";
 import { FOCUS_AREAS, type FocusArea, type HelpLevel } from "../shared/types";
 
 export const focusName = (f: FocusArea) => FOCUS_AREAS[f];
@@ -64,3 +65,10 @@ export const qLabel = (q: { label?: string; number: number }) => q.label ?? Stri
 
 /** Klas 4 and 5 in the reports are vwo. */
 export const CLASS_NAMES = { klas1: "Klas 1", klas2: "Klas 2", klas3: "Klas 3", klas4: "4-vwo", klas5: "5-vwo" } as const;
+
+/** A plan session's name, e.g. "Fix a gap: Angles". */
+export function planTitle(p: import("../shared/plan").PlanTag): string {
+  const names = { gap: "Fix a gap", sprint: "Warm-up sprint", push: "Middle push", checkin: "Weekly check-in", review: "Light review" } as const;
+  const theme = p.theme ? THEMES[p.theme] : null;
+  return theme ? `${names[p.kind]}: ${theme}` : names[p.kind];
+}

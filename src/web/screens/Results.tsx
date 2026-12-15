@@ -5,8 +5,9 @@ import { useContext, useEffect, useState } from "react";
 import type { PaperBenchmark, ResultRow, SessionResults } from "../../shared/types";
 import { fmtAverage } from "../../shared/benchmarks";
 import { api, messageOf } from "../api";
-import { duration, focusColor, focusName, go, modeLabel } from "../format";
+import { duration, focusColor, focusName, go, modeLabel, planTitle } from "../format";
 import { Steps } from "../components/Steps";
+import { AskAi } from "../components/AskAi";
 import { BadgeMedal } from "../components/Art";
 import { Confetti } from "../components/Confetti";
 import { MeContext } from "../contest";
@@ -50,7 +51,8 @@ export function Results({ sessionId }: { sessionId: number }) {
   if (error) return <div className="message" role="alert">{error}</div>;
   if (!r) return <div aria-busy="true" />;
 
-  const title = modeLabel({ mode: r.mode, paperYear: r.paperYear, contest: r.contest });
+  const title = r.plan ? `My plan: ${planTitle(r.plan)}` : modeLabel({ mode: r.mode, paperYear: r.paperYear, contest: r.contest });
+  const planRight = r.rows.filter((x) => x.correct || x.voided).length;
   const oly = r.contest === "olympiad";
   const onPaper = r.delivery === "paper";
   const inPoints = oly || r.mode === "paper";
@@ -99,6 +101,11 @@ export function Results({ sessionId }: { sessionId: number }) {
             <span key={row.position} className={row.voided || row.correct ? "right" : row.choice === null ? "skip" : "wrong"} />
           ))}
         </div>
+        {r.plan && (
+          <p className={`plan-aim ${planRight >= r.plan.target ? "hit" : ""}`} role="status">
+            <strong>Aim: {r.plan.target} of {r.rows.length}.</strong> {planRight >= r.plan.target ? "Aim reached! ✓" : `${r.plan.target - planRight} short this time. The plan uses this to pick what comes next.`}
+          </p>
+        )}
         {rw && (
           <p className="muted" role="status">
             {rw.personalBest ? `New personal best: ${rw.personalBest.score}, up from ${rw.personalBest.previous}! ` : ""}
@@ -118,7 +125,11 @@ export function Results({ sessionId }: { sessionId: number }) {
             ))}
           </ul>
         )}
-        {student ? (
+        {student && r.plan ? (
+          <button type="button" className="btn primary play" onClick={() => go("#/plan")}>
+            Back to my plan
+          </button>
+        ) : student ? (
           missed > 0 ? (
             <button type="button" className="btn primary play" disabled={busy} onClick={() => void again("mistakes")}>
               Fix my mistakes
@@ -271,6 +282,7 @@ function Detail({ row, oly, sessionId }: { row: ResultRow; oly: boolean; session
       ) : (
         <p className="muted">The worked solution for this question is still being written.</p>
       )}
+      {row.part === null && !row.voided && <AskAi imageUrl={row.imageUrl} paper={row.id.startsWith("wizBRAIN") ? "wizBRAIN" : "wizSMART"} year={row.year} number={row.number} answer={row.answer} />}
       {!row.voided && <PupilStrip level={row.level} pupils={row.pupils} year={row.year} choice={row.choice} />}
       <QuestionFeedback questionId={row.id} sessionId={sessionId} />
     </div>

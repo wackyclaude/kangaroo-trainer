@@ -4018,3 +4018,188 @@ details.more > summary:hover {
     grid-column: 1 / -1;
   }
 }
+
+/* ---- My plan (wizBRAIN) ---- */
+.plan-head h1 {
+  margin-bottom: 4px;
+}
+.plan-slots {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.plan-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 64px;
+  padding: 6px 8px;
+  border: var(--bw-thin) solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 0.875rem;
+}
+.plan-slot strong {
+  font-size: 1.125rem;
+}
+.plan-slot.done {
+  background: color-mix(in srgb, var(--grass) 25%, var(--card));
+}
+.plan-slot.now {
+  background: var(--sun);
+  color: var(--on-sun);
+  box-shadow: 3px 3px 0 var(--lift);
+}
+.plan-aim {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sun) 25%, var(--card));
+}
+.plan-aim.hit {
+  background: color-mix(in srgb, var(--grass) 25%, var(--card));
+}
+.plan-steps {
+  margin: 0;
+  padding-left: 1.4em;
+}
+.plan-steps li + li {
+  margin-top: 4px;
+}
+.toolkit {
+  border: var(--bw-thin) dashed var(--line);
+  border-radius: 14px;
+  padding: 12px 16px;
+  background: var(--paper);
+}
+.toolkit summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.toolkit h3 {
+  margin: 12px 0 4px;
+  font-size: 1rem;
+}
+.plan-group h3 {
+  display: inline;
+  margin: 8px 0;
+  font-size: 1rem;
+}
+.plan-group summary {
+  cursor: pointer;
+  margin: 8px 0;
+}
+.plan .q-image {
+  max-height: 420px;
+  object-fit: contain;
+}
+.plan-group.gap h3 {
+  color: var(--berry-text);
+}
+.plan-group.strength h3 {
+  color: var(--grass);
+}
+.plan-themes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.plan-themes li {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.2fr) 2fr 70px;
+  gap: 4px 12px;
+  align-items: center;
+}
+.plan-themes .plan-why {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+}
+.plan-theme-name {
+  font-weight: 700;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.plan-themes .bar-fill,
+.plan-checkins .bar-fill {
+  background: var(--sky);
+}
+.plan-group.gap .bar-fill {
+  background: var(--berry);
+}
+.plan-group.leaky .bar-fill {
+  background: var(--sun-deep);
+}
+.plan-group.strength .bar-fill {
+  background: var(--grass);
+}
+.plan-num {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.plan-arrow {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.plan-arrow.up,
+.plan-changes .up,
+.plan-habits td.up {
+  color: var(--grass);
+}
+.plan-arrow.down,
+.plan-changes .down,
+.plan-habits td.down {
+  color: var(--berry-text);
+}
+.tag.warn {
+  background: var(--berry);
+  color: #fff;
+}
+.plan-changes {
+  margin: 0;
+  padding-left: 1.2em;
+  font-weight: 700;
+}
+.plan-checkins {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.plan-checkins li {
+  display: grid;
+  grid-template-columns: 100px 1fr 48px 20px;
+  gap: 12px;
+  align-items: center;
+}
+.plan-habits {
+  border-collapse: collapse;
+  width: 100%;
+}
+.plan-habits th,
+.plan-habits td {
+  padding: 6px 8px;
+  text-align: center;
+  border-bottom: var(--bw-thin) solid color-mix(in srgb, var(--line) 20%, transparent);
+}
+.plan-habits th[scope="row"] {
+  text-align: left;
+}
+.plan-flag {
+  margin-top: 12px;
+}
+.ask-ai {
+  margin-top: 12px;
+}
+@media (max-width: 600px) {
+  .plan-themes li {
+    grid-template-columns: 1fr 70px;
+  }
+  .plan-themes .bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
