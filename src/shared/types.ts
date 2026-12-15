@@ -63,6 +63,8 @@ export interface Me {
   buddyMode: BuddyMode;
   appearance: Appearance;
   accent: Accent;
+  /** The admin lets this student use the "Ask AI" link under worked solutions. */
+  askAi: boolean;
 }
 
 // ---------- themes (M9) ----------
@@ -266,6 +268,8 @@ export interface SessionSettings {
   years?: number[];
   count?: number;
   excludeRecentDays?: number;
+  /** Started from "My plan" (wizBRAIN). */
+  plan?: import("./plan.js").PlanTag;
 }
 
 export interface SessionQuestion {
@@ -379,6 +383,8 @@ export interface SessionResults {
   totalTimeMs: number;
   rows: ResultRow[];
   practiseNext: { focus: FocusArea; missed: number; of: number }[];
+  /** Started from "My plan": which session and its aim. */
+  plan?: import("./plan.js").PlanTag | null;
   /** Olympiad full paper: compared with that year's cutoff. */
   cutoff?: CutoffResult | null;
   /** Olympiad short quiz (6 or more questions): klas-1 average and cutoff pace. */
@@ -716,6 +722,9 @@ export const USAGE_KEYS = [
   "theme_change",
   "contest_switch",
   "picture_change",
+  "plan_start",
+  "plan_paper",
+  "ask_ai",
 ] as const;
 export type UsageKey = (typeof USAGE_KEYS)[number];
 export const USAGE_LABEL: Record<UsageKey, string> = {
@@ -731,6 +740,9 @@ export const USAGE_LABEL: Record<UsageKey, string> = {
   theme_change: "Changed theme",
   contest_switch: "Switched contest",
   picture_change: "Changed picture",
+  plan_start: "Started a plan session",
+  plan_paper: "Started the plan's weekly paper",
+  ask_ai: "Asked AI to explain",
 };
 export const USAGE_DEVICES = ["phone", "tablet", "computer"] as const;
 export type UsageDevice = (typeof USAGE_DEVICES)[number];

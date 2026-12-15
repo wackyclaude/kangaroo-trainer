@@ -16,8 +16,9 @@ import {
 import { api, ApiFailure, messageOf } from "../api";
 import { PEN_COLOURS, ScratchPad, type PenId } from "../components/ScratchPad";
 import { Steps } from "../components/Steps";
+import { AskAi } from "../components/AskAi";
 import { MascotSays } from "../components/Mascot";
-import { clock, focusColor, focusName, go, modeLabel } from "../format";
+import { clock, focusColor, focusName, go, modeLabel, planTitle } from "../format";
 import { MathKeypad, RevealBlock } from "../components/Olympiad";
 import { PupilStrip } from "../components/PupilStrip";
 import { FeedbackForm } from "../components/Feedback";
@@ -99,6 +100,16 @@ export function Runner({ sessionId }: { sessionId: number }) {
     }, 180_000);
     return () => clearTimeout(t);
   }, [pos, canHint, isTest, does.nudge]);
+
+  // Plan "middle push": after 2½ minutes on one question, suggest flagging it and moving on.
+  const flagRule = !!s?.settings.plan?.flagRule;
+  const [overTime, setOverTime] = useState<number | null>(null);
+  useEffect(() => {
+    setOverTime(null);
+    if (!flagRule || locked) return;
+    const t = setTimeout(() => setOverTime(pos), 150_000);
+    return () => clearTimeout(t);
+  }, [pos, flagRule, locked]);
 
   // Calm mode: in a full paper under test conditions the decoration goes quiet, like the real contest.
   const calm = isTest && s?.mode === "paper";
@@ -324,11 +335,13 @@ export function Runner({ sessionId }: { sessionId: number }) {
   const answeredCount = answers.size;
   const last = pos === total;
   const lowTime = remaining !== null && remaining < 5 * 60_000;
-  const title = modeLabel({
-    mode: s.mode,
-    paperYear: s.paperYear,
-    contest: s.contest,
-  });
+  const title = s.settings.plan
+    ? `My plan: ${planTitle(s.settings.plan)}`
+    : modeLabel({
+        mode: s.mode,
+        paperYear: s.paperYear,
+        contest: s.contest,
+      });
   const oly = s.contest === "olympiad";
   const isB = current.part === "B";
   const typedNow = typed.get(pos) ?? currentAnswer?.choice ?? "";
@@ -633,6 +646,12 @@ export function Runner({ sessionId }: { sessionId: number }) {
               )}
           </div>
 
+          {overTime === pos && !locked && (
+            <p className="message plan-flag" role="status">
+              2½ minutes. No plan yet? Flag it and move on. You can come back at the end.
+            </p>
+          )}
+
           {locked && currentAnswer && (
             <div
               className={`feedback ${currentAnswer.correct ? "good" : "notyet"}`}
@@ -671,6 +690,9 @@ export function Runner({ sessionId }: { sessionId: number }) {
                     The worked solution for this one is still being written.
                   </p>
                 ))}
+              {!oly && currentAnswer.answer && (
+                <AskAi imageUrl={current.imageUrl} paper={s.contest === "brain" ? "wizBRAIN" : "wizSMART"} year={current.year} number={current.number} answer={currentAnswer.answer} text={current.text} />
+              )}
               {!oly && currentAnswer.reveal && !current.voidNote && (
                 <details className="more">
                   <summary>How did other pupils do?</summary>

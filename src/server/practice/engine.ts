@@ -336,6 +336,7 @@ export function buildResults(db: Db, sessionId: number): SessionResults | null {
     totalTimeMs: rows.reduce((t, r) => t + r.timeMs, 0),
     rows,
     practiseNext,
+    plan: settings.plan ?? null,
   };
 }
 

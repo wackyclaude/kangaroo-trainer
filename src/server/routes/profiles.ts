@@ -62,7 +62,7 @@ export async function profileRoutes(app: FastifyInstance, deps: { db: Db }): Pro
   app.patch("/api/profiles/:id", async (req, reply) => {
     if (!requireParent(req, reply)) return;
     const params = idParam.safeParse(req.params);
-    const body = Details.partial().safeParse(req.body);
+    const body = Details.partial().extend({ askAi: z.boolean().optional() }).safeParse(req.body);
     if (!params.success || !body.success) return reply.code(400).send({ error: "invalid", message: "Please check the details." });
     try {
       const res = db.update(profile).set(body.data).where(eq(profile.id, params.data.id)).run();
@@ -127,6 +127,7 @@ export async function profileRoutes(app: FastifyInstance, deps: { db: Db }): Pro
         locked: (p.lockedUntil ?? 0) > now,
         contests: contestsOf(p),
         olympiad: olympiadOf(p),
+        askAi: p.askAi,
       }));
   });
 

@@ -21,6 +21,7 @@ interface AdminProfile {
   locked: boolean;
   contests: Contest[];
   olympiad: OlympiadSettings;
+  askAi: boolean;
 }
 
 export function ParentHome({ me }: { me: Me }) {
@@ -58,6 +59,16 @@ export function ParentHome({ me }: { me: Me }) {
     try {
       await api.post(`/api/profiles/${p.id}/pin`, { pin });
       setMsg({ ok: true, text: `New PIN saved for ${p.nickname}.` });
+      void load();
+    } catch (e) {
+      setMsg({ ok: false, text: messageOf(e) });
+    }
+  };
+
+  const toggleAskAi = async (p: AdminProfile) => {
+    try {
+      await api.patch(`/api/profiles/${p.id}`, { askAi: !p.askAi });
+      setMsg({ ok: true, text: p.askAi ? `The Ask AI link is off for ${p.nickname}.` : `${p.nickname} now sees an "Ask AI" link (Gemini) under worked solutions.` });
       void load();
     } catch (e) {
       setMsg({ ok: false, text: messageOf(e) });
@@ -143,6 +154,16 @@ export function ParentHome({ me }: { me: Me }) {
                   {p.role === "student" && (
                     <button type="button" className="btn quiet" onClick={() => go(`#/history/${p.id}`)}>
                       History
+                    </button>
+                  )}
+                  {p.role === "student" && p.contests.includes("brain") && (
+                    <button type="button" className="btn quiet" onClick={() => go(`#/plan/${p.id}`)}>
+                      Plan
+                    </button>
+                  )}
+                  {p.role === "student" && (
+                    <button type="button" className="btn quiet" aria-pressed={p.askAi} onClick={() => void toggleAskAi(p)} title="A link under worked solutions that opens Gemini with the question">
+                      Ask AI: {p.askAi ? "on" : "off"}
                     </button>
                   )}
                   {p.role === "student" && (

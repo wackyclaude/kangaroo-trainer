@@ -30,6 +30,8 @@ export const profile = sqliteTable(
     compareGroup: text("compare_group"),
     // When the student last uploaded their own picture (epoch ms); null = they use the emoji avatar.
     photoAt: integer("photo_at"),
+    // The admin lets this student open an "Ask AI" link (Gemini) under worked solutions.
+    askAi: integer("ask_ai", { mode: "boolean" }).notNull().default(false),
     createdAt: integer("created_at").notNull(),
   },
   (t) => [uniqueIndex("profile_nickname_uq").on(t.nickname)],
@@ -228,4 +230,19 @@ export const usageDevice = sqliteTable(
     visits: integer("visits").notNull(),
   },
   (t) => [primaryKey({ columns: [t.profileId, t.day, t.browser, t.os, t.device] })],
+);
+
+// The wizBRAIN plan: a theme map per day (for "since yesterday") and one per finished check-in (for the weekly trend).
+export const planSnapshot = sqliteTable(
+  "plan_snapshot",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    profileId: integer("profile_id").notNull().references(() => profile.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: ["day", "checkin"] }).notNull(),
+    day: text("day").notNull(), // YYYY-MM-DD (home time zone)
+    sessionId: integer("session_id"), // the check-in session
+    data: text("data", { mode: "json" }).notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [index("plan_snapshot_profile_idx").on(t.profileId, t.kind, t.day)],
 );
