@@ -11,6 +11,15 @@ const TABS = [
   { hash: "#/me", label: "Me", d: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" },
 ];
 
+/** The new "Today" experience: one mission on Today, everything else in the other tabs. */
+const QUEST_TABS = [
+  { hash: "#/", label: "Today", d: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z" },
+  { hash: "#/practice", label: "Practice", d: "M4 6h16M4 12h16M4 18h10" },
+  { hash: "#/fix", label: "Mistakes", d: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 9l6 6M15 9l-6 6" },
+  { hash: "#/report", label: "Report", d: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
+  { hash: "#/me", label: "Me", d: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" },
+];
+
 /** Students get four places to go (a bar at the bottom on phones); the parent keeps "Switch profile". */
 export function TopBar({ me, hash = "#/", onSignOut }: { me?: Me | null; hash?: string; onSignOut?: () => void }) {
   const skin = useSkin();
@@ -26,7 +35,7 @@ export function TopBar({ me, hash = "#/", onSignOut }: { me?: Me | null; hash?: 
       </div>
       {student && (
         <nav className="main-nav" aria-label="Main">
-          {TABS.filter((t) => !("brain" in t) || me?.contests.includes("brain")).map((t) => (
+          {(me?.quest ? QUEST_TABS : TABS.filter((t) => !("brain" in t) || me?.contests.includes("brain"))).map((t) => (
             <a key={t.hash} href={t.hash} aria-current={hash === t.hash ? "page" : undefined}>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d={t.d} />

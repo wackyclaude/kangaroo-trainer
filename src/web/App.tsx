@@ -1,5 +1,10 @@
 import { History } from "./screens/History";
 import { Plan } from "./screens/Plan";
+import { Today } from "./screens/Today";
+import { Mistakes } from "./screens/Mistakes";
+import { Report } from "./screens/Report";
+import { Boost } from "./screens/Boost";
+import { THEME_KEYS, type Theme } from "../shared/themes";
 import { trackVisit } from "./usage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Me, ProfileCard } from "../shared/types";
@@ -110,6 +115,8 @@ export function App() {
       const insights = hash.match(/^#\/insights\/(\d+)$/);
       const history = hash.match(/^#\/history\/(\d+)$/);
       const planOf = hash.match(/^#\/plan\/(\d+)$/);
+      const boost = hash.match(/^#\/boost\/([a-z]+)$/);
+      const quest = view.me.role === "student" && view.me.quest;
       const print = hash.match(/^#\/print\/(\d+)$/);
       const sheet = hash.match(/^#\/answer-sheet\/(\d+)$/);
       let body;
@@ -120,6 +127,10 @@ export function App() {
       else if (insights && view.me.role === "parent") body = <Progress key={insights[1]} profileId={Number(insights[1])} asParent />;
       else if (history && view.me.role === "parent") body = <History key={history[1]} profileId={Number(history[1])} />;
       else if (planOf && view.me.role === "parent") body = <Plan key={planOf[1]} profileId={Number(planOf[1])} />;
+      else if (boost && THEME_KEYS.includes(boost[1] as Theme)) body = <Boost key={boost[1]} theme={boost[1] as Theme} />;
+      else if (quest && hash === "#/practice") body = <StudentHome me={view.me} />;
+      else if (quest && hash === "#/fix") body = <Mistakes />;
+      else if (quest && hash === "#/report") body = <Report />;
       else if (hash === "#/plan" && view.me.role === "student" && view.me.contests.includes("brain")) body = <Plan />;
       else if (hash === "#/progress" && view.me.role === "student") body = <Progress />;
       else if (hash === "#/badges" && view.me.role === "student") body = <Badges />;
@@ -129,7 +140,7 @@ export function App() {
       else if (hash === "#/smart") body = <StartQuick key="s" mode="smart" />;
       else if (hash === "#/paper") body = <StartPaper />;
       else if (hash.startsWith("#/focus")) body = <StartFocus key={hash} />;
-      else body = view.me.role === "parent" ? <ParentHome me={view.me} /> : <StudentHome me={view.me} />;
+      else body = view.me.role === "parent" ? <ParentHome me={view.me} /> : quest ? <Today me={view.me} /> : <StudentHome me={view.me} />;
       return (
         <MeContext.Provider value={view.me}>
           <main className={`page${quiz ? " page-quiz" : ""}${print ? " page-print" : ""}`}>
