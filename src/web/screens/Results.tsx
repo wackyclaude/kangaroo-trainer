@@ -8,6 +8,7 @@ import { api, messageOf } from "../api";
 import { duration, focusColor, focusName, go, modeLabel, planTitle } from "../format";
 import { Steps } from "../components/Steps";
 import { AskAi } from "../components/AskAi";
+import { setBoostStep } from "./Boost";
 import { BadgeMedal } from "../components/Art";
 import { Confetti } from "../components/Confetti";
 import { MeContext } from "../contest";
@@ -125,9 +126,20 @@ export function Results({ sessionId }: { sessionId: number }) {
             ))}
           </ul>
         )}
-        {student && r.plan ? (
-          <button type="button" className="btn primary play" onClick={() => go("#/plan")}>
-            Back to my plan
+        {student && r.boost ? (
+          <button
+            type="button"
+            className="btn primary play"
+            onClick={() => {
+              setBoostStep(r.boost!, 4);
+              go(`#/boost/${r.boost}`);
+            }}
+          >
+            Back to the Boost: quick check
+          </button>
+        ) : student && r.plan ? (
+          <button type="button" className="btn primary play" onClick={() => go(me?.quest ? "#/" : "#/plan")}>
+            {me?.quest ? "Back to Today" : "Back to my plan"}
           </button>
         ) : student ? (
           missed > 0 ? (

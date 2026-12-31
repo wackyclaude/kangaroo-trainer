@@ -4203,3 +4203,332 @@ details.more > summary:hover {
     grid-row: 2;
   }
 }
+
+/* ---- Today (new experience) ---- */
+.row.spread {
+  justify-content: space-between;
+}
+.today-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+.today-head h1 {
+  margin-bottom: 4px;
+}
+.today-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.today-stats > * {
+  padding: 6px 12px;
+  border: var(--bw-thin) solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.level-bar {
+  height: 12px;
+  border: var(--bw-thin) solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  overflow: hidden;
+}
+.level-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--sun), var(--sun-deep));
+  transition: width 0.6s ease;
+}
+.mission {
+  background: color-mix(in srgb, var(--sun) 12%, var(--card));
+}
+.mission-top {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.mission-top h2 {
+  font-size: 1.5rem;
+  margin: 0 0 4px;
+}
+.mission-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.mission-steps li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  border: var(--bw-thin) solid color-mix(in srgb, var(--line) 30%, transparent);
+}
+.mission-steps .tick {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: var(--bw-thin) solid var(--line);
+  font-weight: 700;
+  flex: none;
+}
+.mission-steps li.done .tick {
+  background: var(--grass);
+  color: #fff;
+}
+.mission-steps li.done strong {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+.mission-steps li.now {
+  border-color: var(--line);
+  box-shadow: 3px 3px 0 var(--lift);
+}
+.mission-steps li.now .tick {
+  background: var(--sun);
+  color: var(--on-sun);
+}
+.today-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.week-dots {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.week-dots span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: var(--bw-thin) solid var(--line);
+  background: var(--paper);
+}
+.week-dots span.on {
+  background: var(--grass);
+}
+.week-dots span.paper {
+  width: auto;
+  height: auto;
+  border: none;
+  background: none;
+  opacity: 0.4;
+}
+.week-dots span.paper.on {
+  opacity: 1;
+}
+.boost-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.boost-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 12px 16px;
+  border: var(--bw-thin) solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--lift);
+}
+.boost-card:hover {
+  transform: translateY(-1px);
+}
+.boost-card.done {
+  background: color-mix(in srgb, var(--grass) 12%, var(--card));
+}
+
+/* ---- Boosts ---- */
+.boost-steps {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.boost-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  border: var(--bw-thin) solid color-mix(in srgb, var(--line) 30%, transparent);
+  font-size: 0.875rem;
+}
+.boost-steps li span {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--paper);
+  font-weight: 700;
+}
+.boost-steps li.done span {
+  background: var(--grass);
+  color: #fff;
+}
+.boost-steps li.now {
+  border-color: var(--line);
+  font-weight: 700;
+}
+.boost-steps li.now span {
+  background: var(--sun);
+  color: var(--on-sun);
+}
+.boost-ideas li {
+  margin-bottom: 8px;
+  font-size: 1.0625rem;
+}
+.boost-question {
+  font-weight: 600;
+}
+.boost-check {
+  border: none;
+  padding: 0;
+  margin: 0 0 16px;
+}
+.boost-check legend {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.btn.right {
+  background: var(--grass);
+  color: #fff;
+}
+.btn.wrong {
+  background: var(--berry);
+  color: #fff;
+}
+.boost-check .good {
+  color: var(--grass);
+  font-weight: 600;
+}
+.boost-done h1 {
+  margin: 0;
+}
+.widget-svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  background: var(--card);
+  border-radius: 12px;
+  user-select: none;
+}
+.widget-svg.small {
+  max-width: 160px;
+}
+.touch-none {
+  touch-action: none;
+}
+.widget input[type="range"] {
+  vertical-align: middle;
+}
+.row.mirror-row {
+  gap: 16px;
+  flex-wrap: nowrap;
+}
+.mirror-fig {
+  flex: 1;
+  max-width: 160px;
+}
+.mirror-fig {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+.fraction-bar {
+  display: flex;
+  height: 48px;
+  border: var(--bw-thin) solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.fraction-bar button {
+  flex: 1;
+  border: none;
+  border-right: 1px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+}
+.fraction-bar button:last-child {
+  border-right: none;
+}
+.fraction-bar button.on {
+  background: var(--sky);
+}
+.digit-list {
+  margin: 0;
+  padding-left: 1.4em;
+  columns: 2;
+}
+.digit-list li.repeat strong {
+  color: var(--berry-text);
+}
+.ask-ai-label {
+  font-weight: 700;
+}
+
+/* ---- Mistakes ---- */
+.mistake-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.mistake-row {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  border: var(--bw-thin) solid color-mix(in srgb, var(--line) 30%, transparent);
+  border-radius: 10px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.wrong-tag,
+.skip-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.wrong-tag {
+  background: color-mix(in srgb, var(--berry) 20%, var(--card));
+}
+.skip-tag {
+  background: color-mix(in srgb, var(--sky) 20%, var(--card));
+}
+@media (max-width: 600px) {
+  .mission-top h2 {
+    font-size: 1.25rem;
+  }
+}

@@ -55,3 +55,14 @@ export const contestName = (c: Contest) => CONTEST_NAMES[c];
 export const q = (c: Contest) => (c === "kangaroo" ? "" : `contest=${c}`);
 /** Adds ?contest=… (or &contest=…) to a URL for the Olympiad. */
 export const withContest = (url: string, c: Contest) => (c === "kangaroo" ? url : `${url}${url.includes("?") ? "&" : "?"}contest=${c}`);
+
+/** Picks the contest for a profile on this device (the Today screen is wizBRAIN only). */
+export function setContestFor(id: number, c: Contest): void {
+  try {
+    if (window.localStorage.getItem(key(id)) === c) return;
+    window.localStorage.setItem(key(id), c);
+  } catch {
+    return;
+  }
+  window.dispatchEvent(new Event(EVENT));
+}

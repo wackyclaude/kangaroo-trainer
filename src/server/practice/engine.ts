@@ -337,6 +337,7 @@ export function buildResults(db: Db, sessionId: number): SessionResults | null {
     rows,
     practiseNext,
     plan: settings.plan ?? null,
+    boost: settings.boost ?? null,
   };
 }
 

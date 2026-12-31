@@ -32,6 +32,8 @@ export const profile = sqliteTable(
     photoAt: integer("photo_at"),
     // The admin lets this student open an "Ask AI" link (Gemini) under worked solutions.
     askAi: integer("ask_ai", { mode: "boolean" }).notNull().default(false),
+    // The admin switched this student to the new "Today" experience (wizBRAIN).
+    quest: integer("quest", { mode: "boolean" }).notNull().default(false),
     createdAt: integer("created_at").notNull(),
   },
   (t) => [uniqueIndex("profile_nickname_uq").on(t.nickname)],
@@ -245,4 +247,18 @@ export const planSnapshot = sqliteTable(
     createdAt: integer("created_at").notNull(),
   },
   (t) => [index("plan_snapshot_profile_idx").on(t.profileId, t.kind, t.day)],
+);
+
+// Finished Boosts (interactive tutorials), one row per try.
+export const boostDone = sqliteTable(
+  "boost_done",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    profileId: integer("profile_id").notNull().references(() => profile.id, { onDelete: "cascade" }),
+    theme: text("theme").notNull(),
+    right: integer("right").notNull(),
+    of: integer("of").notNull(),
+    doneAt: integer("done_at").notNull(),
+  },
+  (t) => [index("boost_done_profile_idx").on(t.profileId, t.theme)],
 );

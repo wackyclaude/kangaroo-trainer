@@ -22,6 +22,7 @@ interface AdminProfile {
   contests: Contest[];
   olympiad: OlympiadSettings;
   askAi: boolean;
+  quest: boolean;
 }
 
 export function ParentHome({ me }: { me: Me }) {
@@ -65,10 +66,20 @@ export function ParentHome({ me }: { me: Me }) {
     }
   };
 
+  const toggleQuest = async (p: AdminProfile) => {
+    try {
+      await api.patch(`/api/profiles/${p.id}`, { quest: !p.quest });
+      setMsg({ ok: true, text: p.quest ? `${p.nickname} is back on the usual home screen.` : `${p.nickname} now gets the new Today screen: one daily mission for wizBRAIN.` });
+      void load();
+    } catch (e) {
+      setMsg({ ok: false, text: messageOf(e) });
+    }
+  };
+
   const toggleAskAi = async (p: AdminProfile) => {
     try {
       await api.patch(`/api/profiles/${p.id}`, { askAi: !p.askAi });
-      setMsg({ ok: true, text: p.askAi ? `The Ask AI link is off for ${p.nickname}.` : `${p.nickname} now sees an "Ask AI" link (Gemini) under worked solutions.` });
+      setMsg({ ok: true, text: p.askAi ? `Ask AI is off for ${p.nickname}.` : `${p.nickname} now sees "Ask AI" links (Gemini; ChatGPT from age 13) under worked solutions and in Boosts.` });
       void load();
     } catch (e) {
       setMsg({ ok: false, text: messageOf(e) });
@@ -161,8 +172,13 @@ export function ParentHome({ me }: { me: Me }) {
                       Plan
                     </button>
                   )}
+                  {p.role === "student" && p.contests.includes("brain") && (
+                    <button type="button" className="btn quiet" aria-pressed={p.quest} onClick={() => void toggleQuest(p)} title="The new Today screen with one daily mission (wizBRAIN)">
+                      New experience: {p.quest ? "on" : "off"}
+                    </button>
+                  )}
                   {p.role === "student" && (
-                    <button type="button" className="btn quiet" aria-pressed={p.askAi} onClick={() => void toggleAskAi(p)} title="A link under worked solutions that opens Gemini with the question">
+                    <button type="button" className="btn quiet" aria-pressed={p.askAi} onClick={() => void toggleAskAi(p)} title="Links under worked solutions that open Gemini (and ChatGPT from age 13) with the question">
                       Ask AI: {p.askAi ? "on" : "off"}
                     </button>
                   )}

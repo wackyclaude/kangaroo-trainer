@@ -65,6 +65,8 @@ export interface Me {
   accent: Accent;
   /** The admin lets this student use the "Ask AI" link under worked solutions. */
   askAi: boolean;
+  /** The admin switched this student to the new "Today" experience (wizBRAIN only). */
+  quest: boolean;
 }
 
 // ---------- themes (M9) ----------
@@ -270,6 +272,8 @@ export interface SessionSettings {
   excludeRecentDays?: number;
   /** Started from "My plan" (wizBRAIN). */
   plan?: import("./plan.js").PlanTag;
+  /** The "your turn" questions of a Boost (the theme). */
+  boost?: import("./themes.js").Theme;
 }
 
 export interface SessionQuestion {
@@ -385,6 +389,8 @@ export interface SessionResults {
   practiseNext: { focus: FocusArea; missed: number; of: number }[];
   /** Started from "My plan": which session and its aim. */
   plan?: import("./plan.js").PlanTag | null;
+  /** The "your turn" part of a Boost: go back to it afterwards. */
+  boost?: import("./themes.js").Theme | null;
   /** Olympiad full paper: compared with that year's cutoff. */
   cutoff?: CutoffResult | null;
   /** Olympiad short quiz (6 or more questions): klas-1 average and cutoff pace. */
@@ -725,6 +731,9 @@ export const USAGE_KEYS = [
   "plan_start",
   "plan_paper",
   "ask_ai",
+  "mission_start",
+  "boost_done",
+  "mistakes_retry",
 ] as const;
 export type UsageKey = (typeof USAGE_KEYS)[number];
 export const USAGE_LABEL: Record<UsageKey, string> = {
@@ -743,6 +752,9 @@ export const USAGE_LABEL: Record<UsageKey, string> = {
   plan_start: "Started a plan session",
   plan_paper: "Started the plan's weekly paper",
   ask_ai: "Asked AI to explain",
+  mission_start: "Started today's mission step",
+  boost_done: "Finished a Boost",
+  mistakes_retry: "Retried mistakes",
 };
 export const USAGE_DEVICES = ["phone", "tablet", "computer"] as const;
 export type UsageDevice = (typeof USAGE_DEVICES)[number];
